@@ -1,0 +1,159 @@
+/* Kniff Formulare – Stil der Dokumente (A4, weißes Blatt, Outfit, Amber nur als Akzent)
+   Wichtig für das PDF: keine ::before/::after, kein text-transform, keine Bilder.
+   Alles, was im PDF stehen soll, ist ein echtes Element. */
+@font-face { font-family: "Outfit"; src: url("schrift/Outfit-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "Outfit"; src: url("schrift/Outfit-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: block; }
+@font-face { font-family: "Outfit"; src: url("schrift/Outfit-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: block; }
+@font-face { font-family: "Outfit"; src: url("schrift/Outfit-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: block; }
+
+.blatt {
+  --amber: #FFB627;
+  --glas: #0B0B0C;
+  --text: #1D1F24;
+  --neben: #3A3D44;
+  --grau: #878787;
+  --linie: #D6D6D6;
+  --schild: #F4F4F2;
+  --rand-links: 25mm;
+  --rand-rechts: 20mm;
+  width: 210mm;
+  height: 297mm;
+  position: relative;
+  overflow: hidden;
+  background: #FFFFFF;
+  color: var(--text);
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 10.5pt;
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "dlig" 0, "calt" 0;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  text-align: left;
+  letter-spacing: 0;
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+.blatt * { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* Kopf */
+.b-kopf {
+  position: absolute; top: 15mm; left: var(--rand-links); right: var(--rand-rechts);
+  display: flex; justify-content: space-between; align-items: flex-end;
+}
+.b-kopf svg { height: 9.5mm; width: 26.28mm; display: block; }
+.b-claim { font-size: 9pt; color: var(--grau); font-weight: 500; padding-bottom: 0.6mm; }
+
+/* Anschrift (passt ins Fenster eines Briefumschlags) und Angaben rechts */
+.b-anschrift { position: absolute; top: 45mm; left: var(--rand-links); width: 80mm; height: 45mm; }
+.b-absender { font-size: 7pt; color: var(--grau); padding-bottom: 1mm; margin-bottom: 3mm; border-bottom: 0.2mm solid var(--linie); white-space: nowrap; overflow: hidden; }
+.b-empfaenger { font-size: 11pt; line-height: 1.42; color: var(--glas); }
+.b-empfaenger .fett { font-weight: 600; }
+.b-angaben { position: absolute; top: 50mm; right: var(--rand-rechts); width: 66mm; font-size: 9.5pt; }
+.b-angabe { display: flex; justify-content: space-between; gap: 5mm; margin-bottom: 1.4mm; }
+.b-angabe .l { color: var(--grau); white-space: nowrap; }
+.b-angabe .w { text-align: right; font-weight: 500; color: var(--glas); }
+
+/* Inhalt: feste Fläche je Seite, der Umbruch verteilt die Blöcke */
+.b-inhalt { position: absolute; left: var(--rand-links); right: var(--rand-rechts); bottom: 28mm; overflow: hidden; }
+.b-fuss-kurz .b-inhalt { bottom: 24mm; }
+.b-fuss-kurz .b-seitenzahl { bottom: 20.3mm; }
+.b-inhalt.b-mit-anschrift { top: 90mm; }
+.b-inhalt.b-ohne-anschrift { top: 37mm; }
+.b-inhalt.b-folge { top: 33mm; }
+.b-inhalt > :first-child { margin-top: 0 !important; }
+
+.b-akzent { width: 12mm; height: 1.4mm; background: var(--amber); border-radius: 0.7mm; margin-bottom: 4mm; }
+.b-h1 { font-size: 32pt; font-weight: 700; line-height: 1; letter-spacing: -0.04em; color: var(--glas); }
+.b-untertitel { margin-top: 2mm; font-size: 11.5pt; color: var(--neben); font-weight: 500; }
+.b-absatz { margin-top: 1.5mm; }
+.b-absatz.b-luft { margin-top: 5mm; }
+.b-absatz.b-klein { font-size: 9pt; color: var(--neben); margin-top: 3mm; }
+.b-fett { font-weight: 600; color: var(--glas); }
+.b-h2 { font-size: 15pt; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: var(--glas); margin-top: 6mm; padding-bottom: 2.2mm; }
+.b-h3 { font-size: 8.5pt; font-weight: 600; letter-spacing: 0.08em; color: var(--grau); margin-top: 5mm; padding-bottom: 1.5mm; }
+
+/* Positionen */
+.b-posten-kopf, .b-posten { display: flex; gap: 0; }
+.b-posten-kopf { margin-top: 4.5mm; font-size: 8.5pt; font-weight: 600; letter-spacing: 0.08em; color: var(--grau); padding-bottom: 2mm; border-bottom: 0.35mm solid var(--glas); }
+.b-posten { padding: 2.5mm 0; border-bottom: 0.2mm solid var(--linie); }
+.b-posten .nr, .b-posten-kopf .nr { width: 10mm; flex: none; color: var(--grau); }
+.b-posten .mitte, .b-posten-kopf .mitte { flex: 1; min-width: 0; padding-right: 6mm; }
+.b-posten .betrag, .b-posten-kopf .betrag { width: 34mm; flex: none; text-align: right; white-space: nowrap; }
+.b-posten .titel { font-weight: 600; color: var(--glas); }
+.b-posten .klein { font-size: 9pt; color: var(--neben); line-height: 1.4; margin-top: 0.6mm; }
+.b-posten.b-nachlass .betrag { color: var(--neben); }
+
+.b-summe { margin-left: auto; width: 96mm; display: flex; justify-content: space-between; gap: 6mm; padding: 1.9mm 0; border-bottom: 0.2mm solid var(--linie); }
+.b-summe .w { white-space: nowrap; }
+.b-summe .klein { font-size: 8.5pt; color: var(--grau); line-height: 1.35; }
+.b-summe.b-gesamt { border-bottom: none; padding-top: 3mm; font-size: 15pt; font-weight: 700; letter-spacing: -0.02em; color: var(--glas); align-items: baseline; }
+.b-summe.b-gesamt .w { border-bottom: 1.2mm solid var(--amber); padding-bottom: 0.4mm; }
+
+/* Kasten */
+.b-kasten { margin-top: 4mm; background: var(--schild); border-radius: 2.5mm; padding: 3.6mm 6mm; }
+.b-kasten .gross { font-size: 12pt; font-weight: 600; color: var(--glas); letter-spacing: -0.01em; }
+.b-kasten .zeile { display: flex; font-size: 9.5pt; margin-top: 0.8mm; }
+.b-kasten .gross + .zeile { margin-top: 2.2mm; }
+.b-kasten .zeile .l { width: 34mm; flex: none; color: var(--grau); }
+.b-kasten .zeile .w { color: var(--glas); font-weight: 500; }
+.b-kasten .text { font-size: 10pt; }
+.b-kasten .text + .text { margin-top: 1.5mm; }
+
+/* Listen */
+.b-punkt-zeile { display: flex; margin-top: 1.3mm; }
+.b-punkt { width: 1.8mm; height: 1.8mm; border-radius: 50%; background: var(--amber); flex: none; margin: 2.1mm 3.2mm 0 0; }
+.b-punkt.b-leer { background: transparent; border: 0.3mm solid var(--grau); }
+.b-punkt-zeile.b-aus { color: var(--neben); }
+.b-spalten { display: flex; gap: 8mm; }
+.b-spalten > div { flex: 1; min-width: 0; }
+.b-spalten .b-h3:first-child, .b-spalten .b-h2:first-child { margin-top: 0; }
+.b-tausch { margin-top: 5mm; }
+.b-regel { display: flex; margin-top: 2.2mm; font-size: 9.8pt; line-height: 1.45; }
+.b-regel .nr { width: 8mm; flex: none; font-weight: 700; color: var(--glas); }
+.b-regel .fett { font-weight: 600; color: var(--glas); }
+
+/* Zeitfresser (KI-Check) */
+.b-karte { display: flex; margin-top: 3mm; padding: 3.6mm 5mm; background: var(--schild); border-radius: 2.5mm; }
+.b-karte .zahl { width: 9mm; height: 9mm; border-radius: 50%; background: var(--amber); color: var(--glas); font-weight: 700; font-size: 12pt; line-height: 9mm; text-align: center; flex: none; margin-right: 5mm; }
+.b-karte .mitte { flex: 1; min-width: 0; }
+.b-karte .titel { font-weight: 600; font-size: 11.5pt; color: var(--glas); letter-spacing: -0.01em; }
+.b-karte .hilft { font-size: 9.5pt; color: var(--neben); margin-top: 1mm; }
+.b-karte .stunden { flex: none; text-align: right; padding-left: 5mm; }
+.b-karte .stunden .n { font-size: 16pt; font-weight: 700; color: var(--glas); letter-spacing: -0.03em; line-height: 1.1; }
+.b-karte .stunden .e { font-size: 8pt; color: var(--grau); }
+.b-fakten { display: flex; gap: 4mm; margin-top: 4mm; }
+.b-fakt { flex: 1; background: var(--schild); border-radius: 2.5mm; padding: 3mm 4.5mm; }
+.b-fakt .l { font-size: 8pt; font-weight: 600; letter-spacing: 0.08em; color: var(--grau); }
+.b-fakt .w { font-size: 12.5pt; font-weight: 700; color: var(--glas); letter-spacing: -0.02em; margin-top: 0.5mm; }
+
+/* Ankreuzen */
+.b-haken-zeile { display: flex; margin-top: 2mm; }
+.b-box { width: 4.2mm; height: 4.2mm; border: 0.35mm solid var(--glas); border-radius: 0.8mm; flex: none; margin: 0.7mm 3.5mm 0 0; position: relative; }
+.b-box svg { position: absolute; left: 0.2mm; top: 0.2mm; width: 3.1mm; height: 3.1mm; display: block; }
+
+/* Unterschriften */
+.b-unterschriften { display: flex; gap: 10mm; margin-top: 3mm; }
+.b-unterschrift { flex: 1; min-width: 0; }
+.b-unterschrift .feld { height: 14mm; border-bottom: 0.3mm solid var(--glas); position: relative; }
+.b-unterschrift .feld svg { position: absolute; left: 2mm; bottom: 0.3mm; height: 14mm; width: 42mm; display: block; }
+.b-unterschrift .unter { font-size: 8.5pt; color: var(--grau); margin-top: 1.2mm; }
+.b-schluss { margin-top: 6mm; font-size: 22pt; font-weight: 700; letter-spacing: -0.04em; color: var(--glas); line-height: 1.1; }
+.b-schluss .punkt { color: var(--amber); }
+
+/* Fuß */
+.b-fuss {
+  position: absolute; left: var(--rand-links); right: var(--rand-rechts); bottom: 9mm;
+  padding-top: 3mm; border-top: 0.2mm solid var(--linie);
+  display: flex; gap: 6mm;
+  font-size: 7.5pt; line-height: 1.5; color: var(--grau);
+}
+.b-fuss > div { flex: 1; min-width: 0; }
+.b-fuss .fett { color: var(--neben); font-weight: 600; }
+.b-seitenzahl { position: absolute; right: var(--rand-rechts); bottom: 24.3mm; font-size: 7pt; line-height: 1.4; color: var(--grau); }
+
+/* Pflichtangabe fehlt: steht sichtbar im Blatt, damit so nichts rausgeht */
+.b-fehlt { background: var(--amber, #FFB627); color: #0B0B0C; font-weight: 600; padding: 0 1.2mm; border-radius: 0.8mm; }
