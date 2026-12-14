@@ -272,7 +272,12 @@
     bloecke.push(regel(++r, 'Läuft-Garantie.', garantie));
     if (dok.mengenRegel && hatMonat) bloecke.push(regel(++r, 'Menge.', 'In der Betreuung sind bis zu 500 Anfragen im Monat drin. Als Anfrage zählt jede neue Nachricht, die der Assistent liest. Aussortierter Spam zählt nicht. Sind es drei Monate am Stück mehr, reden wir über einen Aufpreis. Automatisch berechnet wird nichts.'));
     if (dok.referenz) bloecke.push(regel(++r, 'Referenz.', 'Die besonderen Bedingungen gelten, weil du Referenzbetrieb bist. Was du dafür tust, steht in der Referenz-Vereinbarung.'));
-    H.liste(dok.zusatz).forEach(function (zeile) { bloecke.push(regel(++r, '', zeile)); });
+    // Zusatzzeile mit eigener Überschrift: „Titel. | Text“ (ohne „|“ wie bisher ohne Überschrift)
+    H.liste(dok.zusatz).forEach(function (zeile) {
+      var m = /^\s*([^|\s][^|]{0,39}?)\s*\|\s*([\s\S]+)$/.exec(zeile);
+      if (!m) zeile = zeile.replace(/^\s*\|\s*/, '');   // „| Text“ ohne Überschrift: Strich weglassen
+      bloecke.push(m ? regel(++r, m[1], m[2]) : regel(++r, '', zeile));
+    });
     var halte = dok.referenz ? ' So lange halt ich dir den Referenzplatz frei.' : (s.nachlass ? ' So lange halt ich dir den Preis frei.' : '');
     bloecke.push(regel(++r, 'Gültigkeit.', 'Das Angebot gilt bis zum ' + H.datum(dok.gueltigBis) + '.' + halte));
 
@@ -474,7 +479,7 @@
     bloecke.push('<div class="b-spalten b-tausch"><div>' + h2('Was du bekommst') + bekommst.map(function (p) { return punkt(p); }).join('') +
       (sonst.length ? h2('Was sonst gilt') + sonst.map(function (p) { return punkt(p); }).join('') : '') +
       '</div><div>' + h2('Was ich dafür bekomm') + gibst.map(function (p) { return punkt(p); }).join('') +
-      haken('Freiwillig: ein kurzer Videoclip über deine Erfahrung.', !!dok.clip) + '</div></div>');
+      (dok.clipAus ? '' : haken('Freiwillig: ein kurzer Videoclip über deine Erfahrung.', !!dok.clip)) + '</div></div>');
     bloecke.push(h2('Einverstanden'));
     bloecke.push(unterschriftenBlock(dok, a, meine, a.unterschriftOrt, dok.datum));
     return {

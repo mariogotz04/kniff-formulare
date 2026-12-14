@@ -88,7 +88,7 @@
       { titel: 'Bedingungen', felder: [
         { k: 'referenz', l: 'Referenzbetrieb (Hinweis auf die Referenz-Vereinbarung)', t: 'ja' },
         { k: 'mengenRegel', l: 'Regel zur Menge zeigen (bis 500 Anfragen im Monat)', t: 'ja' },
-        { k: 'zusatz', l: 'Eigene Regeln (eine Zeile pro Regel)', t: 'mehr', tipp: 'Bezahlung, Laufzeit, Läuft-Garantie und Gültigkeit setzt die App von selbst ein.' },
+        { k: 'zusatz', l: 'Eigene Regeln (eine Zeile pro Regel)', t: 'mehr', tipp: 'Bezahlung, Laufzeit, Läuft-Garantie und Gültigkeit setzt die App von selbst ein. Mit fetter Überschrift: erst eine kurze Überschrift mit Punkt, dann „|“, dann der Text, z. B. „Extras. | Auf Wunsch dazu: …“. Das „|“ gibt’s am iPhone unter „#+=“, am Mac mit Option+7.' },
       ] },
       UNTERSCHRIFT,
     ],
@@ -164,7 +164,8 @@
         { k: 'einleitung', l: 'Einleitung (nach der Anrede)', t: 'mehr' },
         { k: 'bekommst', l: 'Was der Betrieb bekommt (eine Zeile pro Punkt)', t: 'mehr' },
         { k: 'gibst', l: 'Was du dafür bekommst (eine Zeile pro Punkt)', t: 'mehr' },
-        { k: 'clip', l: 'Der Betrieb macht freiwillig einen kurzen Videoclip', t: 'ja' },
+        { k: 'clipAus', l: 'Zeile zum Videoclip weglassen', t: 'ja' },
+        { k: 'clip', l: 'Der Betrieb macht freiwillig einen kurzen Videoclip', t: 'ja', wenn: '!clipAus' },
         { k: 'sonst', l: 'Was sonst gilt (eine Zeile pro Punkt)', t: 'mehr' },
       ] },
       UNTERSCHRIFT,
@@ -214,7 +215,12 @@
   };
 
   function feld(ziel, daten, f, vor, opt) {
-    if (f.wenn && !lies(daten, f.wenn)) return;
+    if (f.wenn) {
+      // „wenn: 'feld'“ zeigt das Feld nur, wenn feld an ist, „wenn: '!feld'“ nur, wenn es aus ist
+      var nicht = f.wenn.charAt(0) === '!';
+      var an = !!lies(daten, nicht ? f.wenn.slice(1) : f.wenn);
+      if (nicht ? an : !an) return;
+    }
     var pfad = f.k;
     var id = 'f' + (++laufendeNr);
     var wert = pfad ? lies(daten, pfad) : undefined;

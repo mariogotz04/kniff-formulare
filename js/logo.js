@@ -1,4 +1,4 @@
-/* Kniff-Logo als Pfade (aus 05 Marke/Logo/Kniff-Logo-schwarz.svg und Kniff-Zeichen-schwarz.svg). */
+/* Kniff-Logo als Pfade (aus 05 Marke/Für mich/Logo/Kniff-Logo-schwarz.svg und Kniff-Zeichen-schwarz.svg). */
 (function(){
   'use strict';
   var KF = (window.KF = window.KF || {});

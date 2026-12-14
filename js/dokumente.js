@@ -114,6 +114,7 @@
       dok.bekommst = referenzBekommst(einst).join('\n');
       dok.gibst = TEXTE.referenzGibst.join('\n');
       dok.clip = false;
+      dok.clipAus = false;
       dok.sonst = TEXTE.referenzSonst.join('\n');
       dok.ortKunde = '';
       dok.unterschriftAm = heute;
