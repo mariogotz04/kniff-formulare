@@ -1,6 +1,6 @@
 /* Kniff Formulare – läuft auch ohne Netz.
    Erst im Netz nachsehen (so kommen Updates an), sonst die gemerkte Fassung nehmen. */
-var NAME = 'kniff-formulare-20261214-1739';
+var NAME = 'kniff-formulare-20261218-1300';
 var DATEIEN = [
   './', 'index.html', 'app.css', 'formular.css', 'manifest.webmanifest',
   'js/hilfe.js', 'js/logo.js', 'js/pdf.js', 'js/dom2pdf.js', 'js/seiten.js', 'js/vorlagen.js', 'js/speicher.js',

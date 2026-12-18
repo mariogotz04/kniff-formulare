@@ -95,11 +95,11 @@
     rechnung: [
       BETRIEB,
       { titel: 'Rechnung', offen: true, felder: [
-        { k: 'art', l: 'Art', t: 'wahl', wahl: [['anzahlung', 'Anzahlung (50 % bei Auftrag)'], ['schluss', 'Schlussrechnung (bei Übergabe)'], ['monat', 'Monatsrechnung Betreuung'], ['frei', 'Sonstige Rechnung']], halb: true },
+        { k: 'art', l: 'Art', t: 'wahl', wahl: [['schluss', 'Festpreis (alles fertig)'], ['monat', 'Monatsrechnung Betreuung'], ['anzahlung', 'Anzahlung (nur wenn ausgemacht)'], ['frei', 'Sonstige Rechnung']], halb: true },
         { k: 'nummer', l: 'Rechnungsnummer', t: 'text', halb: true },
         { k: 'datum', l: 'Rechnungsdatum', t: 'datum', halb: true },
         { k: 'zahlbarBis', l: 'Zahlbar bis', t: 'datum', halb: true },
-        { k: 'leistung', l: 'Leistungsdatum oder Zeitraum', t: 'text', platz: 'z. B. Übergabe am 15.02.2027 oder 01.01.–31.01.2027' },
+        { k: 'leistung', l: 'Leistungsdatum oder Zeitraum', t: 'text', platz: 'z. B. Fertigstellung am 15.02.2027 oder 01.01.–31.01.2027' },
         { k: 'betreff', l: 'Zeile unter „Rechnung“', t: 'text' },
         { k: 'einleitung', l: 'Einleitung (nach der Anrede)', t: 'mehr' },
       ] },

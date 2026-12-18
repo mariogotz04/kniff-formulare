@@ -166,6 +166,11 @@
       betriebe: S.betriebe(),
       geaendert: function (pfad, neuAufbauen, alt) {
         if (pfad === 'datum') { D.datumGeaendert(dok, alt, einst); }
+        // Festpreis-Rechnung: 7 statt 14 Tage, solange die Frist noch der Standard der alten Art ist
+        if (pfad === 'art' && dok.typ === 'rechnung' && dok.datum) {
+          var fr = KF.fristen(einst), vorher = alt === 'schluss' ? fr.festpreisTage : fr.zahlungTage, jetzt = dok.art === 'schluss' ? fr.festpreisTage : fr.zahlungTage;
+          if (!dok.zahlbarBis || dok.zahlbarBis === H.plusTage(dok.datum, vorher)) dok.zahlbarBis = H.plusTage(dok.datum, jetzt);
+        }
         if (pfad === 'art' && dok.typ === 'rechnung' && dok.art === 'monat' && !dok.leistung) {
           D.monatsRechnung(dok, (dok.positionen || []).filter(function (p) { return p.titel; }).map(function (p) { return { titel: p.titel, betrag: p.betrag }; }), dok.datum);
         }

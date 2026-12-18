@@ -13,10 +13,10 @@
     angebot: { name: 'Angebot', lang: 'Angebot', kuerzel: 'A', text: 'Festpreis, Leistung, Bedingungen' },
     referenz: { name: 'Referenz-Vereinbarung', lang: 'Referenz-Vereinbarung', kuerzel: 'V', text: 'Gegenleistung der ersten Betriebe' },
     uebergabe: { name: 'Übergabeprotokoll', lang: 'Übergabeprotokoll', kuerzel: 'U', text: 'Starttag, Garantie, Checkliste' },
-    rechnung: { name: 'Rechnung', lang: 'Rechnung', kuerzel: 'R', text: 'Anzahlung, Schluss, Monat' },
+    rechnung: { name: 'Rechnung', lang: 'Rechnung', kuerzel: 'R', text: 'Festpreis, Monat, Anzahlung' },
     erinnerung: { name: 'Zahlungserinnerung', lang: 'Zahlungserinnerung', kuerzel: 'R', text: 'Freundlich nachhaken' },
   };
-  var FRISTEN = { angebotTage: 14, zahlungTage: 14, erinnerungTage: 7, garantieTage: 30, nachbesserungTage: 14, mindestMonate: 3 };
+  var FRISTEN = { angebotTage: 14, zahlungTage: 14, festpreisTage: 7, erinnerungTage: 7, garantieTage: 30, nachbesserungTage: 14, mindestMonate: 3 };
 
   /* ---------- Bausteine für Blöcke ---------- */
 
@@ -260,8 +260,10 @@
     bloecke.push(h2('Bedingungen'));
     var r = 0;
     var hatMonat = s.monatlich.length > 0;
-    if (s.fest > 0 && hatMonat) bloecke.push(regel(++r, 'Bezahlung.', (preisWort === 'Einrichtung' ? 'Die Einrichtung' : 'Den Festpreis') + ' zahlst du zur Hälfte bei Auftrag und zur Hälfte bei der Übergabe, die Betreuung jeden Monat im Voraus. Rechnungen sind innerhalb von ' + f.zahlungTage + NB + 'Tagen zahlbar.'));
-    else if (s.fest > 0) bloecke.push(regel(++r, 'Bezahlung.', (preisWort === 'Einrichtung' ? 'Die Einrichtung' : 'Den Festpreis') + ' zahlst du zur Hälfte bei Auftrag und zur Hälfte bei der Übergabe. Rechnungen sind innerhalb von ' + f.zahlungTage + NB + 'Tagen zahlbar.'));
+    // Festpreis (seit 18.12.2026): eine Rechnung, wenn alles fertig ist, live erst nach der Zahlung
+    var festRegel = (preisWort === 'Einrichtung' ? 'Die Einrichtung' : 'Den Festpreis') + ' zahlst du auf einmal: Die Rechnung kommt, wenn alles fertig ist, zahlbar innerhalb von ' + f.festpreisTage + NB + 'Tagen. Sobald sie bezahlt ist, schalte ich alles live.';
+    if (s.fest > 0 && hatMonat) bloecke.push(regel(++r, 'Bezahlung.', festRegel + ' Die Betreuung kommt danach jeden Monat im Voraus per Rechnung, zahlbar innerhalb von ' + f.zahlungTage + NB + 'Tagen.'));
+    else if (s.fest > 0) bloecke.push(regel(++r, 'Bezahlung.', festRegel));
     else if (hatMonat) bloecke.push(regel(++r, 'Bezahlung.', 'Die Betreuung kommt jeden Monat im Voraus per Rechnung, zahlbar innerhalb von ' + f.zahlungTage + NB + 'Tagen.'));
     if (hatMonat) bloecke.push(regel(++r, 'Laufzeit.', 'Die Betreuung läuft mindestens ' + f.mindestMonate + NB + 'Monate ab der Übergabe.' + (st && parseInt(st.gratisMonate, 10) ? (parseInt(st.gratisMonate, 10) === 1 ? ' Der Gratis-Monat zählt mit.' : ' Die Gratis-Monate zählen mit.') : '') + ' Danach kannst du jeden Monat zum Monatsende kündigen.'));
     var garantie = 'Macht deine Lösung in den ersten ' + f.garantieTage + NB + 'Tagen nach der Übergabe nicht, was hier unter „Was drin ist“ steht, bessere ich kostenlos nach. Klappt es dann innerhalb von ' + f.nachbesserungTage + NB + 'Tagen nach deiner Meldung immer noch nicht, ';
@@ -307,7 +309,7 @@
 
   var RECHNUNGS_ARTEN = {
     anzahlung: { name: 'Anzahlung', unter: 'Anzahlungsrechnung' },
-    schluss: { name: 'Schlussrechnung', unter: 'Schlussrechnung' },
+    schluss: { name: 'Rechnung', unter: '' },
     monat: { name: 'Monatsrechnung', unter: 'Betreuung' },
     frei: { name: 'Rechnung', unter: '' },
   };

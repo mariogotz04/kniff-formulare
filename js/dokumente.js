@@ -144,7 +144,7 @@
       if (!dok[feld] || dok[feld] === H.plusTage(altesDatum, tage)) dok[feld] = H.plusTage(dok.datum, tage);
     }
     if (dok.typ === 'angebot') mit('gueltigBis', f.angebotTage);
-    if (dok.typ === 'rechnung') mit('zahlbarBis', f.zahlungTage);
+    if (dok.typ === 'rechnung') mit('zahlbarBis', dok.art === 'schluss' ? f.festpreisTage : f.zahlungTage);
     if (dok.typ === 'erinnerung') mit('neueFrist', f.erinnerungTage);
     var kuerzel = KF.typen[dok.typ].kuerzel;
     if (dok.typ !== 'erinnerung' && dok.nummer && dok.nummer.indexOf(kuerzel + '-' + H.datumKurz(altesDatum) + '-') === 0) {
@@ -389,9 +389,10 @@
     if (dok.typ === 'angebot') {
       var s = KF.angebotSummen(dok);
       var ziele = [];
-      // Ohne Festpreis (z. B. Referenzbetrieb mit Einrichtung 0 €) gibt es nichts anzuzahlen
-      if (s.fest > 0) ziele.push(['rechnung-anzahlung', 'Rechnung über die Anzahlung'], ['rechnung-schluss', 'Schlussrechnung']);
+      // Festpreis: eine Rechnung, wenn alles fertig ist (seit 18.12.2026). Anzahlung nur noch, wenn sie extra ausgemacht ist.
+      if (s.fest > 0) ziele.push(['rechnung-schluss', 'Rechnung (alles fertig)']);
       if (s.monatlich.length) ziele.push(['rechnung-monat', 'Monatsrechnung']);
+      if (s.fest > 0) ziele.push(['rechnung-anzahlung', 'Anzahlung (nur wenn ausgemacht)']);
       ziele.push(['uebergabe', 'Übergabeprotokoll']);
       if (dok.referenz) ziele.push(['referenz', 'Referenz-Vereinbarung']);
       return ziele;
@@ -421,6 +422,7 @@
         neu.art = 'anzahlung';
         neu.betreff = 'Anzahlung · ' + haupt;
         neu.einleitung = 'danke für den Auftrag. Wie ausgemacht kommt hier die Rechnung über die erste Hälfte.';
+        neu.merke = 'Eine Anzahlung steht nicht mehr in den Bedingungen deiner Angebote. Schick sie nur, wenn ihr sie extra ausgemacht habt.';
         neu.leistung = '';
         neu.positionen = [{
           titel: 'Anzahlung 50\u00a0%: ' + haupt,
@@ -428,16 +430,16 @@
           betrag: H.betragText(haelfte),
         }];
       } else if (ziel === 'rechnung-schluss') {
+        // Anzahlungsrechnung zu diesem Angebot suchen (gibt es nur, wenn eine extra ausgemacht war)
+        var anz = KF.speicher.dokumente().filter(function (d) { return d.typ === 'rechnung' && d.art === 'anzahlung' && d.angebotNr && d.angebotNr === dok.nummer; })[0];
         neu.art = 'schluss';
-        neu.betreff = 'Schlussrechnung · ' + haupt;
-        neu.einleitung = 'deine Lösung läuft. Hier ist die Schlussrechnung.';
-        neu.leistung = 'Übergabe am ' + H.datum(heute);
+        neu.betreff = (anz ? 'Schlussrechnung · ' : '') + haupt;
+        neu.einleitung = anz ? 'alles ist fertig. Hier ist die Schlussrechnung. Sobald sie bezahlt ist, schalte ich alles live.' : 'alles ist fertig. Hier ist die Rechnung. Sobald sie bezahlt ist, schalte ich alles live.';
+        neu.leistung = 'Fertigstellung am ' + H.datum(heute);
+        neu.zahlbarBis = H.plusTage(heute, f.festpreisTage);
         neu.positionen = s.einmalig.map(function (p) { return { titel: p.titel, text: p.text && p.text.indexOf('Was genau drin ist') >= 0 ? 'Laut Angebot ' + (dok.nummer || '') + '.' : p.text, betrag: H.betragText(H.cent(p.betrag)) }; });
         s.nachlaesse.forEach(function (n) { neu.positionen.push({ titel: n.titel || 'Nachlass', text: '', betrag: H.betragText(-n.cent) }); });
-        // Anzahlungsrechnung zu diesem Angebot suchen
-        var anz = KF.speicher.dokumente().filter(function (d) { return d.typ === 'rechnung' && d.art === 'anzahlung' && d.angebotNr && d.angebotNr === dok.nummer; })[0];
-        var betragAnz = anz ? KF.rechnungSummen(anz).zahlen : Math.round(s.fest / 2);
-        neu.abzuege = [{ titel: 'Anzahlung erhalten', text: anz ? 'Rechnung ' + anz.nummer + ' vom ' + H.datum(anz.datum) : 'Rechnung … vom …', betrag: H.betragText(betragAnz) }];
+        neu.abzuege = anz ? [{ titel: 'Anzahlung erhalten', text: 'Rechnung ' + anz.nummer + ' vom ' + H.datum(anz.datum), betrag: H.betragText(KF.rechnungSummen(anz).zahlen) }] : [];
       } else {
         // Die Monatsrechnung kommt im Voraus: Ab Mitte des Monats ist der nächste Monat gemeint
         var tag = parseInt(heute.slice(8), 10) > 15 ? H.plusMonate(H.monatsAnfang(heute), 1) : heute;
